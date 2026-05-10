@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Rompecabezas – Día de las Madres 💐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #fff8f1;
+      font-family: 'Lato', sans-serif;
+      color: #3a2a2e;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #f7d6e0, #f0a8bc);
+      text-align: center;
+      padding: 1.2rem;
+      border-bottom: 2px solid #e07a97;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      margin: 0;
+      color: #3a2a2e;
+    }
+    .subtitulo {
+      font-style: italic;
+      color: #7a5060;
+      margin-top: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.9rem;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid #f7d6e0;
+    }
+    button {
+      border: none;
+      font-family: inherit;
+      font-weight: bold;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+    .btn-primario {
+      background: linear-gradient(135deg, #e07a97, #c25a78);
+      color: white;
+      box-shadow: 0 2px 8px rgba(224,122,151,0.4);
+    }
+    .btn-secundario {
+      background: white;
+      color: #e07a97;
+      border: 2px solid #e07a97;
+    }
+    .btn-dorado {
+      background: linear-gradient(135deg, #c9934a, #a87035);
+      color: white;
+    }
+    #btnSonido {
+      background: transparent;
+      border: 2px solid #e07a97;
+      color: #e07a97;
+      border-radius: 50%;
+      width: 42px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .contenedor-principal {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 1.2rem;
+      padding: 1.2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+    }
+
+    .panel-piezas {
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #f7d6e0;
+      border-radius: 16px;
+      padding: 0.8rem;
+      height: fit-content;
+    }
+    .panel-piezas h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      text-align: center;
+      color: #7a5060;
+      margin-top: 0;
+      border-bottom: 1px dashed #f0a8bc;
+      padding-bottom: 0.4rem;
+    }
+    .bandeja {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    /* Contenedor de cada pieza en la bandeja */
+    .bandeja-slot {
+      aspect-ratio: 1;
+      width: 100%;
+    }
+    .bandeja-slot:empty {
+      display: none;
+  border: 2px dashed #f0a8bc;
+  border-radius: 10px;
+  background: rgba(247, 214, 224, 0.2);
+}
+
+    .tablero-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .tablero {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: min(550px, calc(100vw - 280px));
+      height: min(550px, calc(100vw - 280px));
+      background-color: #f0e4e8;
+      border: 3px solid #e07a97;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .celda {
+      position: relative;
+      border: 0.5px solid rgba(224,122,151,0.2);
+      transition: all 0.1s;
+      background-color: rgba(255,248,241,0.85);
+    }
+    /* Imagen guía fantasma por celda */
+    .celda::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url('./img/imagen-puzzle.jpg');
+      background-size: 500% 500%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .celda[data-col="0"][data-row="0"]::before { background-position: 0% 0%; }
+    .celda[data-col="1"][data-row="0"]::before { background-position: 25% 0%; }
+    .celda[data-col="2"][data-row="0"]::before { background-position: 50% 0%; }
+    .celda[data-col="3"][data-row="0"]::before { background-position: 75% 0%; }
+    .celda[data-col="4"][data-row="0"]::before { background-position: 100% 0%; }
+    .celda[data-col="0"][data-row="1"]::before { background-position: 0% 25%; }
+    .celda[data-col="1"][data-row="1"]::before { background-position: 25% 25%; }
+    .celda[data-col="2"][data-row="1"]::before { background-position: 50% 25%; }
+    .celda[data-col="3"][data-row="1"]::before { background-position: 75% 25%; }
+    .celda[data-col="4"][data-row="1"]::before { background-position: 100% 25%; }
+    .celda[data-col="0"][data-row="2"]::before { background-position: 0% 50%; }
+    .celda[data-col="1"][data-row="2"]::before { background-position: 25% 50%; }
+    .celda[data-col="2"][data-row="2"]::before { background-position: 50% 50%; }
+    .celda[data-col="3"][data-row="2"]::before { background-position: 75% 50%; }
+    .celda[data-col="4"][data-row="2"]::before { background-position: 100% 50%; }
+    .celda[data-col="0"][data-row="3"]::before { background-position: 0% 75%; }
+    .celda[data-col="1"][data-row="3"]::before { background-position: 25% 75%; }
+    .celda[data-col="2"][data-row="3"]::before { background-position: 50% 75%; }
+    .celda[data-col="3"][data-row="3"]::before { background-position: 75% 75%; }
+    .celda[data-col="4"][data-row="3"]::before { background-position: 100% 75%; }
+    .celda[data-col="0"][data-row="4"]::before { background-position: 0% 100%; }
+    .celda[data-col="1"][data-row="4"]::before { background-position: 25% 100%; }
+    .celda[data-col="2"][data-row="4"]::before { background-position: 50% 100%; }
+    .celda[data-col="3"][data-row="4"]::before { background-position: 75% 100%; }
+    .celda[data-col="4"][data-row="4"]::before { background-position: 100% 100%; }
+
+    .celda.drag-over {
+      border: 3px solid #c9934a !important;
+      background-color: rgba(201,147,74,0.15);
+      transform: scale(1.01);
+    }
+
+    /* Pieza */
+    .pieza {
+      width: 100%;
+      height: 100%;
+      background-size: 500% 500% !important;
+      background-repeat: no-repeat !important;
+      cursor: grab;
+      transition: opacity 0.1s, transform 0.1s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      border-radius: 6px;
+      display: block;
+    }
+    .pieza:active { cursor: grabbing; }
+    .pieza.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+    .pieza.correcta {
+      cursor: default;
+      box-shadow: 0 2px 6px rgba(201,147,74,0.5);
+      border: none;
+      border-radius: 0;
+    }
+    /* En la bandeja */
+    .bandeja-slot .pieza {
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+    }
+    .bandeja-slot .pieza:hover {
+      transform: scale(1.04);
+      box-shadow: 0 8px 14px rgba(224,122,151,0.35);
+    }
+
+    .progreso-wrapper {
+      width: min(550px, calc(100vw - 280px));
+      margin-top: 0.5rem;
+    }
+    .barra {
+      height: 10px;
+      background: #f7d6e0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .relleno {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e07a97, #c9934a);
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+    .texto-progreso {
+      font-size: 0.75rem;
+      color: #7a5060;
+      text-align: center;
+      margin-top: 0.2rem;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(58,42,46,0.7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.2s;
+    }
+    .modal.visible { opacity: 1; visibility: visible; }
+    .modal-contenido {
+      background: white;
+      border-radius: 30px;
+      padding: 1.5rem;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-contenido img {
+      max-width: 100%;
+      border-radius: 16px;
+      margin: 1rem 0;
+    }
+    .btn-cerrar-modal {
+      background: #f0a8bc;
+      color: #3a2a2e;
+      margin-top: 0.5rem;
+    }
+
+    .confeti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: caer 2.5s linear forwards;
+    }
+    @keyframes caer {
+      0%   { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 700px) {
+      .contenedor-principal { grid-template-columns: 1fr; }
+      .tablero { width: 90vw; height: 90vw; }
+      .progreso-wrapper { width: 90vw; }
+      .bandeja { grid-template-columns: repeat(4, 1fr); max-height: 200px; }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      padding: 1rem;
+      color: #7a5060;
+      border-top: 1px solid #f7d6e0;
+      margin-top: 1rem;
+    }
+    .mensaje-inicial {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,248,241,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-style: italic;
+      gap: 0.5rem;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 1.1rem;
+      color: #7a5060;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💐 Rompecabezas del Día de las Madres 💐</h1>
+  <div class="subtitulo">💖 Coloca cada pieza en su lugar – si no es correcta, regresa sola a la bandeja 💖</div>
+</header>
+
+<div class="controles">
+  <button id="btnJugar" class="btn-primario">🎲 Jugar / Mezclar</button>
+  <button id="btnReiniciar" class="btn-secundario">🔄 Reiniciar</button>
+  <button id="btnVerImagen" class="btn-dorado">🖼️ Ver imagen completa</button>
+  <button id="btnSonido" class="btn-secundario">🔊</button>
+</div>
+
+<div class="contenedor-principal">
+  <aside class="panel-piezas">
+    <h2>🌸 Piezas para colocar</h2>
+    <div id="bandeja" class="bandeja"></div>
+  </aside>
+
+  <div class="tablero-area">
+    <div id="tablero" class="tablero">
+      <div id="mensajeInicial" class="mensaje-inicial">
+        <span style="font-size:2rem">🌷</span>
+        <span>Presiona "Jugar" para empezar</span>
+      </div>
+    </div>
+    <div class="progreso-wrapper">
+      <div class="barra"><div id="progresoFill" class="relleno"></div></div>
+      <div id="progresoTexto" class="texto-progreso">0 de 25 piezas</div>
+    </div>
+  </div>
+</div>
+
+<footer>💝 Hecho con amor para mamá – une todas las piezas y descubre la sorpresa</footer>
+
+<!-- Modal vista previa -->
+<div id="modalVista" class="modal">
+  <div class="modal-contenido">
+    <h3>🖼️ Fotografía para armar</h3>
+    <img id="imgPreview" src="" alt="vista previa">
+    <button class="btn-cerrar-modal" id="cerrarVistaModal">Cerrar</button>
+  </div>
+</div>
+
+<!-- Modal felicitación -->
+<div id="modalFeliz" class="modal">
+  <div class="modal-contenido">
+    <span style="font-size: 3rem;">🌹🎉</span>
+    <h2>¡Lo lograste, mamá!</h2>
+    <p>Armaste el rompecabezas con mucho amor. Eres la mejor mamá del mundo 💕</p>
+    <button id="btnRegalo" class="btn-primario">💌 Ver regalo sorpresa</button>
+    <button id="btnVolverAJugar" class="btn-secundario" style="margin-top:10px">🔄 Jugar de nuevo</button>
+  </div>
+</div>
+
+<audio id="musicaFondo" loop preload="auto">
+  <source src="./mp3/señora-jlh.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function () {
+  // ── Configuración ──────────────────────────────────────────────
+  const IMAGEN_PUZZLE = './img/imagen-puzzle.jpg';
+  const IMAGEN_REGALO = './img/regalo-mama.jpg';
+  const FILAS = 5, COLS = 5, TOTAL = 25;
+
+  // ── Estado ─────────────────────────────────────────────────────
+  let juegoActivo      = false;
+  let musicaMuted      = false;
+  let piezaArrastrada  = null;
+  // ✅ FIX: usamos un Set para rastrear índices colocados correctamente
+  let colocadas        = new Set();
+
+  let touchData = { pieza: null, clon: null, offsetX: 0, offsetY: 0 };
+
+  // ── DOM ────────────────────────────────────────────────────────
+  const tableroDiv    = document.getElementById('tablero');
+  const bandejaDiv    = document.getElementById('bandeja');
+  const progresoFill  = document.getElementById('progresoFill');
+  const progresoTexto = document.getElementById('progresoTexto');
+  const mensajeInic   = document.getElementById('mensajeInicial');
+  const audio         = document.getElementById('musicaFondo');
+  const btnSonido     = document.getElementById('btnSonido');
+  const modalVista    = document.getElementById('modalVista');
+  const modalFeliz    = document.getElementById('modalFeliz');
+  const imgPreview    = document.getElementById('imgPreview');
+
+  // ── Crear tablero (celdas) ─────────────────────────────────────
+  function crearTablero() {
+    // Borrar celdas previas pero preservar el mensaje inicial
+    Array.from(tableroDiv.children).forEach(c => {
+      if (!c.classList.contains('mensaje-inicial')) c.remove();
+    });
+
+    for (let i = 0; i < TOTAL; i++) {
+      const row = Math.floor(i / COLS);
+      const col = i % COLS;
+
+      const celda = document.createElement('div');
+      celda.className = 'celda';
+      celda.dataset.row    = row;
+      celda.dataset.col    = col;
+      celda.dataset.indice = i;
+
+      celda.addEventListener('dragover',  e => { e.preventDefault(); celda.classList.add('drag-over'); });
+      celda.addEventListener('dragleave', ()  => celda.classList.remove('drag-over'));
+      celda.addEventListener('drop',      e  => {
+        e.preventDefault();
+        celda.classList.remove('drag-over');
+        if (!juegoActivo || !piezaArrastrada) return;
+        colocarPiezaEnCelda(piezaArrastrada, celda);
+        piezaArrastrada = null;
+      });
+
+      tableroDiv.appendChild(celda);
+    }
+  }
+
+  // ── Crear pieza ────────────────────────────────────────────────
+  function crearPieza(indice) {
+    const row  = Math.floor(indice / COLS);
+    const col  = indice % COLS;
+    const posX = (col  / (COLS  - 1)) * 100;
+    const posY = (row  / (FILAS - 1)) * 100;
+
+    const pieza = document.createElement('div');
+    pieza.className = 'pieza';
+    pieza.dataset.indicePieza = indice;
+    pieza.setAttribute('draggable', 'true');
+    pieza.style.backgroundImage    = `url('${IMAGEN_PUZZLE}')`;
+    pieza.style.backgroundSize     = `${COLS * 100}% ${FILAS * 100}%`;
+    pieza.style.backgroundPosition = `${posX}% ${posY}%`;
+
+    // Drag
+    pieza.addEventListener('dragstart', e => {
+      if (!juegoActivo) { e.preventDefault(); return; }
+      piezaArrastrada = pieza;
+      pieza.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      // ✅ Crear clon visible para mostrar la pieza mientras se arrastra
+      const clon = pieza.cloneNode(true);
+      clon.style.position = 'fixed';
+      clon.style.top      = '-9999px';
+      clon.style.left     = '-9999px';
+      clon.style.width    = pieza.offsetWidth  + 'px';
+      clon.style.height   = pieza.offsetHeight + 'px';
+      clon.style.opacity  = '1';
+      document.body.appendChild(clon);
+      e.dataTransfer.setDragImage(clon, pieza.offsetWidth / 2, pieza.offsetHeight / 2);
+      setTimeout(() => clon.remove(), 0);
+    });
+    pieza.addEventListener('dragend', () => {
+      pieza.classList.remove('dragging');
+      piezaArrastrada = null;
+      document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+    });
+
+    // Touch
+    pieza.addEventListener('touchstart', iniciarToque, { passive: false });
+    pieza.addEventListener('touchmove',  moverToque,   { passive: false });
+    pieza.addEventListener('touchend',   terminarToque);
+
+    return pieza;
+  }
+
+  // ── Colocar pieza ──────────────────────────────────────────────
+  function colocarPiezaEnCelda(pieza, celda) {
+    if (!juegoActivo) return;
+
+    const idxPieza = parseInt(pieza.dataset.indicePieza);
+    const idxCelda = parseInt(celda.dataset.indice);
+
+    // Si la celda ya tiene una pieza correcta no hacemos nada
+    const existente = celda.querySelector('.pieza');
+    if (existente && existente.classList.contains('correcta')) return;
+
+    // Si había una pieza no correcta, devolverla
+    if (existente) devolverABandeja(existente);
+
+    if (idxPieza === idxCelda) {
+      // ✅ Pieza correcta
+      celda.appendChild(pieza);
+      pieza.style.width    = '100%';
+      pieza.style.height   = '100%';
+      pieza.style.position = 'absolute';
+      pieza.style.top      = '0';
+      pieza.style.left     = '0';
+      pieza.style.borderRadius = '0';
+      pieza.classList.add('correcta');
+      pieza.setAttribute('draggable', 'false');
+      pieza.removeEventListener('touchstart', iniciarToque);
+      pieza.removeEventListener('touchmove',  moverToque);
+      pieza.removeEventListener('touchend',   terminarToque);
+
+      colocadas.add(idxPieza);
+      actualizarProgreso();
+      verificarCompletado();
+    } else {
+      // ❌ Pieza incorrecta → vuelve a la bandeja
+      devolverABandeja(pieza);
+    }
+  }
+
+  function devolverABandeja(pieza) {
+    pieza.classList.remove('correcta', 'dragging');
+    pieza.setAttribute('draggable', 'true');
+    pieza.style.position     = '';
+    pieza.style.width        = '';
+    pieza.style.height       = '';
+    pieza.style.top          = '';
+    pieza.style.left         = '';
+    pieza.style.borderRadius = '';
+
+    // ✅ Regresar exactamente al slot original (misma posición en la bandeja)
+    if (pieza._slot) {
+      pieza._slot.appendChild(pieza);
+    } else {
+      const slot = document.createElement('div');
+      slot.className = 'bandeja-slot';
+      pieza._slot = slot;
+      slot.appendChild(pieza);
+      bandejaDiv.appendChild(slot);
+    }
+  }
+
+  // ── Mezclar piezas ─────────────────────────────────────────────
+  function mezclarPiezas() {
+    // Quitar piezas no correctas del tablero
+    document.querySelectorAll('.celda .pieza:not(.correcta)').forEach(p => devolverABandeja(p));
+
+    // Quitar piezas correctas del tablero y del Set si vamos a reiniciar todo
+    document.querySelectorAll('.celda .pieza.correcta').forEach(p => {
+      p.parentElement && (p.parentElement.innerHTML = '');
+    });
+    colocadas.clear();
+
+    // Vaciar bandeja y recrear las 25 piezas
+    bandejaDiv.innerHTML = '';
+    const indices = Array.from({ length: TOTAL }, (_, i) => i);
+
+    // ✅ FIX: Fisher-Yates correcto sobre el array de índices
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    // Crear y agregar cada pieza en el orden mezclado
+    indices.forEach(idx => {
+      const slot  = document.createElement('div');
+      slot.className = 'bandeja-slot';
+      const pieza = crearPieza(idx);
+      pieza._slot = slot;          // ← guardar referencia a su slot original
+      slot.appendChild(pieza);
+      bandejaDiv.appendChild(slot);
+    });
+
+    actualizarProgreso();
+  }
+
+  // ── Progreso ───────────────────────────────────────────────────
+  function actualizarProgreso() {
+    const n = colocadas.size;
+    progresoFill.style.width  = `${(n / TOTAL) * 100}%`;
+    progresoTexto.textContent = `${n} de ${TOTAL} piezas colocadas`;
+  }
+
+  function verificarCompletado() {
+    if (colocadas.size === TOTAL) {
+      lanzarConfeti();
+      setTimeout(() => modalFeliz.classList.add('visible'), 600);
+    }
+  }
+
+  // ── Confeti ────────────────────────────────────────────────────
+  function lanzarConfeti() {
+    const colores = ['#f7d6e0','#e07a97','#c9934a','#f5d9b0','#a8d8ea','#ffffff','#ffdd57'];
+    for (let i = 0; i < 140; i++) {
+      const c = document.createElement('div');
+      c.classList.add('confeti');
+      c.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: 0;
+        width: ${Math.random() * 8 + 6}px;
+        height: ${Math.random() * 12 + 6}px;
+        background: ${colores[Math.floor(Math.random() * colores.length)]};
+        animation-duration: ${Math.random() * 2 + 2}s;
+        animation-delay: ${Math.random() * 0.5}s;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+      `;
+      document.body.appendChild(c);
+      c.addEventListener('animationend', () => c.remove());
+    }
+  }
+
+  // ── Touch handlers ─────────────────────────────────────────────
+  function iniciarToque(e) {
+    e.preventDefault();
+    if (!juegoActivo) return;
+    const pieza = e.target.closest('.pieza');
+    if (!pieza) return;
+
+    const rect  = pieza.getBoundingClientRect();
+    const touch = e.touches[0];
+    touchData.offsetX = touch.clientX - rect.left;
+    touchData.offsetY = touch.clientY - rect.top;
+    touchData.pieza   = pieza;
+
+    const clon = pieza.cloneNode(true);
+    clon.style.cssText = `
+      position: fixed;
+      width: ${rect.width}px;
+      height: ${rect.height}px;
+      left: ${touch.clientX - touchData.offsetX}px;
+      top:  ${touch.clientY - touchData.offsetY}px;
+      z-index: 9999;
+      opacity: 0.85;
+      pointer-events: none;
+      border-radius: 8px;
+    `;
+    document.body.appendChild(clon);
+    touchData.clon   = clon;
+    pieza.style.opacity = '0.25';
+    piezaArrastrada     = pieza;
+  }
+
+  function moverToque(e) {
+    if (!touchData.clon) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    touchData.clon.style.left = `${touch.clientX - touchData.offsetX}px`;
+    touchData.clon.style.top  = `${touch.clientY - touchData.offsetY}px`;
+  }
+
+  function terminarToque(e) {
+    if (!touchData.pieza) { limpiarToque(); return; }
+    e.preventDefault();
+
+    const touch   = e.changedTouches[0];
+    const elementos = document.elementsFromPoint(touch.clientX, touch.clientY);
+    const celda   = elementos.find(el => el.classList && el.classList.contains('celda'));
+
+    if (celda && juegoActivo) {
+      colocarPiezaEnCelda(touchData.pieza, celda);
+    }
+    // Si no cayó en celda la pieza ya está en la bandeja (no se movió)
+    if (touchData.pieza) touchData.pieza.style.opacity = '';
+    limpiarToque();
+    piezaArrastrada = null;
+  }
+
+  function limpiarToque() {
+    if (touchData.clon) touchData.clon.remove();
+    touchData.clon  = null;
+    touchData.pieza = null;
+  }
+
+  // ── Iniciar / Reiniciar ────────────────────────────────────────
+  function iniciarJuego() {
+    juegoActivo = true;
+    mensajeInic.style.display = 'none';
+    mezclarPiezas();
+    if (!musicaMuted) audio.play().catch(() => {});
+  }
+
+  function reiniciarCompleto() {
+    juegoActivo = true;
+    mensajeInic.style.display = 'none';
+    mezclarPiezas();
+  }
+
+  // ── Botones ────────────────────────────────────────────────────
+  document.getElementById('btnJugar').addEventListener('click', () => {
+    juegoActivo ? reiniciarCompleto() : iniciarJuego();
+  });
+  document.getElementById('btnReiniciar').addEventListener('click', reiniciarCompleto);
+
+  btnSonido.addEventListener('click', () => {
+    musicaMuted = !musicaMuted;
+    audio.muted = musicaMuted;
+    btnSonido.textContent = musicaMuted ? '🔇' : '🔊';
+    if (!musicaMuted && audio.paused) audio.play().catch(() => {});
+  });
+
+  document.getElementById('btnVerImagen').addEventListener('click', () => {
+    imgPreview.src = IMAGEN_PUZZLE;
+    modalVista.classList.add('visible');
+  });
+  document.getElementById('cerrarVistaModal').addEventListener('click', () => modalVista.classList.remove('visible'));
+  modalVista.addEventListener('click', e => { if (e.target === modalVista) modalVista.classList.remove('visible'); });
+
+  document.getElementById('btnRegalo').addEventListener('click', () => {
+    const anchoV  = 520;
+    const altoV   = 560;
+    const left    = (screen.width  - anchoV) / 2;
+    const top     = (screen.height - altoV)  / 2;
+    const w = window.open('', '_blank',
+  `width=${anchoV},height=${altoV},left=${left},top=${top}`);
+    w.document.write(`
+      <!DOCTYPE html><html><head><title>💝🌷 Para mamá con amor 🌷</title>
+      <style>body{font-family:sans-serif;background:#fff0f5;text-align:center;padding:2rem}
+      img{max-width:90%;border-radius:24px;box-shadow:0 10px 24px rgba(0,0,0,.2);margin:1rem 0}
+      h2{color:#c25a78}</style></head>
+      <body><h2>🌷💝 Para mamá con amor 💝🌷</h2>
+      <img src="${IMAGEN_REGALO}" alt="Foto para mamá">
+      <p>"Eres la pieza que completa mi corazón. Gracias por cada sonrisa, cada abrazo y cada día inolvidable." 💖</p>
+      <button onclick="window.close()" style="padding:8px 22px;border:none;background:#e07a97;color:#fff;border-radius:40px;cursor:pointer;font-size:1rem">Cerrar</button>
+      </body></html>`);
+    w.document.close();
+  });
+
+  document.getElementById('btnVolverAJugar').addEventListener('click', () => {
+    modalFeliz.classList.remove('visible');
+    reiniciarCompleto();
+  });
+  modalFeliz.addEventListener('click', e => { if (e.target === modalFeliz) modalFeliz.classList.remove('visible'); });
+
+  // ── Arranque ───────────────────────────────────────────────────
+  crearTablero();
+  actualizarProgreso();
+  // Precargar imágenes
+  new Image().src = IMAGEN_PUZZLE;
+  new Image().src = IMAGEN_REGALO;
+})();
+</script>
+</body>
+</html>
